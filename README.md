@@ -1,9 +1,9 @@
-# 🪙 Crypto Vault - Portfolio Manager & Tracker
+# Crypto Vault - Portfolio Manager & Tracker
 **Full-Stack Academic Project | Spring Boot & React**
 
 A professional-grade cryptocurrency tracking application designed for real-time portfolio management. This project demonstrates high availability through multi-source REST API integration and automated price forecasting.
 
-## 🌟 Technical Highlights (For Grading)
+## Technical Highlights (For Grading)
 *   **API Resilience**: Implements a robust failover system. If **CoinGecko** hits a rate limit (HTTP 429), the system automatically gracefully degrades to **Coinlore** or **CryptoCompare**.
 *   **Data Aggregation**: Consumes REST APIs from 5+ sources (CoinGecko, Coinlore, CryptoCompare, CoinPaprika, DexScreener).
 *   **Predictive Analytics**: Features a weight-based price prediction engine for a 7-day outlook.
@@ -11,7 +11,7 @@ A professional-grade cryptocurrency tracking application designed for real-time 
 
 ---
 
-## 💻 Setup Instructions (Local Machine)
+## Setup Instructions (Local Machine)
 
 ### 1. Prerequisites
 *   **Java**: JDK 17 or higher
@@ -47,7 +47,7 @@ npm start
 
 ---
 
-## 🛠️ Project Structure
+## Project Structure
 *   `src/main/java/.../service/PriceService.java`: The core logic for REST API consumption and failover handling.
 *   `src/main/java/.../controller/`: Defines the REST API endpoints consumed by the React app.
 *   `frontend/src/components/`: Modular React components for the Dashboard and Market Trends.
@@ -55,5 +55,3 @@ npm start
 
 ---
 
-## 👨‍💻 Developed By
-**Aarushi Nishant Singh**
