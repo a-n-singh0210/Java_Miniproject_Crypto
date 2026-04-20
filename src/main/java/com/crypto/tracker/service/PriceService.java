@@ -80,6 +80,28 @@ public class PriceService {
         return marketRateLimited;
     }
 
+    private double usdToInr = 93.14; // Default fallback
+
+    public double getUsdToInrRate() {
+        try {
+            String url = apiProperties.getCoingecko().getBase() + "/simple/price?ids=tether&vs_currencies=inr";
+            ResponseEntity<Map<String, Map<String, Object>>> response = restTemplate.exchange(
+                url, HttpMethod.GET, null, new ParameterizedTypeReference<Map<String, Map<String, Object>>>() {}
+            );
+            Map<String, Map<String, Object>> body = response.getBody();
+            if (body != null && body.containsKey("tether")) {
+                Object rate = body.get("tether").get("inr");
+                if (rate != null) {
+                    usdToInr = Double.parseDouble(rate.toString());
+                    return usdToInr;
+                }
+            }
+        } catch (Exception e) {
+            logger.warn("Failed to fetch live USD-INR rate, using fallback: {}", usdToInr);
+        }
+        return usdToInr;
+    }
+
     @Cacheable(value = "prices", key = "#assetNames")
     public Map<String, Double> getPrices(List<String> assetNames) {
         if (assetNames == null || assetNames.isEmpty()) return new HashMap<>();
@@ -241,8 +263,6 @@ public class PriceService {
         return historicalPrices;
     }
 
-    private static final double USD_TO_INR = 92.5; // Updated to match current market rates
-
     @SuppressWarnings("unchecked")
     @Cacheable(value = "prices", key = "'paprika-' + #assetName")
     public double getPriceFromCoinPaprika(String assetName) {
@@ -259,7 +279,7 @@ public class PriceService {
             if (body != null && body.containsKey("quotes")) {
                 Map<String, Object> quotes = (Map<String, Object>) body.get("quotes");
                 Map<String, Object> usd = (Map<String, Object>) quotes.get("USD");
-                return Double.parseDouble(usd.get("price").toString()) * USD_TO_INR;
+                return Double.parseDouble(usd.get("price").toString()) * getUsdToInrRate();
             }
         } catch (Exception e) {
             logger.warn("CoinPaprika fetch failed for {}: {}", tickerId, e.getMessage());
@@ -283,7 +303,7 @@ public class PriceService {
                 if (pairs != null && !pairs.isEmpty()) {
                     Object priceUsd = pairs.get(0).get("priceUsd");
                     if (priceUsd != null) {
-                        return Double.parseDouble(priceUsd.toString()) * USD_TO_INR;
+                        return Double.parseDouble(priceUsd.toString()) * getUsdToInrRate();
                     }
                 }
             }
@@ -332,6 +352,7 @@ public class PriceService {
             );
             Map<String, Object> body = response.getBody();
             if (body != null && body.containsKey("data")) {
+                @SuppressWarnings("unchecked")
                 List<Map<String, Object>> clData = (List<Map<String, Object>>) body.get("data");
                 List<Map<String, Object>> normalized = clData.stream().map(coin -> {
                     Map<String, Object> map = new HashMap<>();
@@ -340,7 +361,7 @@ public class PriceService {
                     map.put("name", coin.get("name"));
                     // Coinlore price is in USD string
                     double usdPrice = Double.parseDouble(coin.get("price_usd").toString());
-                    map.put("current_price", usdPrice * USD_TO_INR);
+                    map.put("current_price", usdPrice * getUsdToInrRate());
                     map.put("price_change_percentage_24h", Double.parseDouble(coin.get("percent_change_24h").toString()));
                     map.put("image", "https://www.coinlore.com/img/25x25/" + coin.get("nameid") + ".png");
                     
@@ -351,9 +372,11 @@ public class PriceService {
                     }
                     
                     final List<Double> finalSparkline = sparkline;
-                    map.put("sparkline_in_7d", new HashMap<String, Object>() {{ 
-                        put("price", finalSparkline); 
-                    }});
+                    map.put("sparkline_in_7d", new HashMap<String, Object>() {
+                        {
+                            put("price", finalSparkline);
+                        }
+                    });
                     return map;
                 }).collect(Collectors.toList());
                 

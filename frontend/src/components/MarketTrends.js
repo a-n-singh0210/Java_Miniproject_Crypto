@@ -138,7 +138,7 @@ const MarketTrends = () => {
             onClick={() => setUsePercentScale(!usePercentScale)}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all border ${usePercentScale ? 'bg-purple-600 border-purple-500 text-white' : 'bg-gray-800 border-gray-700 text-gray-400 hover:text-white'}`}
           >
-            {usePercentScale ? 'Compare %' : 'Absolute $'}
+            {usePercentScale ? 'Compare %' : 'Absolute ₹'}
           </button>
           
           <div className={`flex items-center space-x-2 ${isRateLimited ? 'bg-orange-500/10 text-orange-500 border-orange-500/20' : 'bg-green-500/10 text-green-500 border-green-500/20'} px-4 py-2 rounded-xl border`}>
@@ -188,7 +188,7 @@ const MarketTrends = () => {
                 tick={{fill: '#9ca3af', fontSize: 12}}
                 axisLine={false}
                 tickLine={false}
-                tickFormatter={(value) => usePercentScale ? `${value > 0 ? '+' : ''}${value.toFixed(2)}%` : (value >= 1000 ? `$${(value/1000).toFixed(0)}k` : `$${value}`)}
+                tickFormatter={(value) => usePercentScale ? `${value > 0 ? '+' : ''}${value.toFixed(2)}%` : (value >= 1000 ? `₹${(value/1000).toFixed(0)}k` : `₹${value}`)}
               />
               <Tooltip 
                 contentStyle={{ backgroundColor: '#111827', border: '1px solid #374151', borderRadius: '16px', color: '#fff', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)', padding: '12px' }}
@@ -196,10 +196,10 @@ const MarketTrends = () => {
                 labelStyle={{ fontSize: '10px', color: '#6b7280', marginBottom: '8px', fontWeight: 'bold' }}
                 formatter={(value, name, props) => {
                   if (!usePercentScale) {
-                    return [`$${value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, name];
+                    return [`₹${value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`, name];
                   }
                   const rawVal = props.payload[`${name}_raw`];
-                  const rawStr = rawVal ? `$${rawVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '';
+                  const rawStr = rawVal ? `₹${rawVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : '';
                   const pctStr = `${value > 0 ? '+' : ''}${value.toFixed(3)}%`;
                   return [`${rawStr} (${pctStr})`, name];
                 }}
@@ -235,7 +235,7 @@ const MarketTrends = () => {
               </div>
             </div>
             <div className="space-y-1">
-              <p className="text-lg font-bold">${coin.current_price.toLocaleString()}</p>
+              <p className="text-lg font-bold">₹{coin.current_price.toLocaleString()}</p>
               <div className={`flex items-center text-xs font-bold ${coin.price_change_percentage_24h >= 0 ? 'text-green-400' : 'text-red-400'}`}>
                 {coin.price_change_percentage_24h >= 0 ? <TrendingUp size={12} className="mr-1" /> : <TrendingDown size={12} className="mr-1" />}
                 {Math.abs(coin.price_change_percentage_24h).toFixed(2)}%

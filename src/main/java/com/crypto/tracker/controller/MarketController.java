@@ -55,7 +55,7 @@ public class MarketController {
                         }
 
                         // Calculate the scaling ratio
-                        double ratio = (lastValidRaw > 0) ? (currentPriceInr / lastValidRaw) : 92.5;
+                        double ratio = (lastValidRaw > 0) ? (currentPriceInr / lastValidRaw) : priceService.getUsdToInrRate();
 
                         // Create the converted sparkline
                         List<Double> convertedPrices = new ArrayList<>();
